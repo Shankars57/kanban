@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pulse Board
+
+A production-ready real-time collaborative Kanban board built with Next.js App Router, TypeScript, Tailwind CSS, Socket.IO, PostgreSQL, Drizzle ORM, and dnd-kit.
+
+## Features
+
+- Trello-style board with default Todo, In Progress, and Done columns
+- Add, edit, delete, and drag cards between columns
+- Add and delete columns
+- Responsive layout with dark mode support
+- Realtime board rooms powered by Socket.IO
+- Optimistic UI updates with rollback on failure
+- Fractional card ordering for stable drag-and-drop persistence
+- Loading skeletons, inline error handling, and toast notifications
+
+## Tech Stack
+
+- Next.js 16 with the App Router
+- TypeScript
+- Tailwind CSS v4
+- Socket.IO
+- PostgreSQL via Drizzle ORM
+- dnd-kit
 
 ## Getting Started
 
-First, run the development server:
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Start PostgreSQL locally:
+
+```bash
+docker compose up -d postgres
+```
+
+3. Apply the schema:
+
+```bash
+npm run db:push
+```
+
+4. Run the app:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000` and share the board URL with another browser to see live sync in action.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Docker
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Run the full production stack with Docker:
 
-## Learn More
+```bash
+docker compose up --build
+```
 
-To learn more about Next.js, take a look at the following resources:
+This starts PostgreSQL, applies the Drizzle schema, and serves the app at `http://localhost:3000`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Realtime Events
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `join_board`
+- `card:create`
+- `card:update`
+- `card:delete`
+- `card:move`
+- `column:create`
+- `column:delete`
 
-## Deploy on Vercel
+Updates are broadcast only to the matching board room, and the client filters out the current actor so optimistic changes are not replayed back to the same user.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Database Schema
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `boards`: `id`, `name`, `createdAt`
+- `columns`: `id`, `name`, `boardId`, `createdAt`
+- `cards`: `id`, `title`, `description`, `position`, `columnId`, `createdAt`, `updatedAt`
+
+## Scripts
+
+- `npm run dev`: Start the custom Next.js + Socket.IO server in development
+- `npm run build`: Build the Next.js app and compile `server.ts` for production
+- `npm run start`: Start the compiled production server
+- `npm run lint`: Run ESLint
+- `npm run typecheck`: Run TypeScript without emitting files
+- `npm run db:push`: Push the Drizzle schema to PostgreSQL
+- `npm run db:studio`: Open Drizzle Studio
